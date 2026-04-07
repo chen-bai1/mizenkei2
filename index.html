@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本語未然形II インタラクティブ</title>
+  <style>
+    :root{
+      --bg:#eef8ff;
+      --bg2:#f9fdff;
+      --card:#ffffff;
+      --text:#15445a;
+      --sub:#5f7f91;
+      --line:#cfe4f1;
+      --blue:#49a9d6;
+      --mint:#78d8c0;
+      --yellow:#ffd27a;
+      --ok:#2ea86a;
+      --bad:#e76f51;
+      --shadow:0 10px 28px rgba(32,92,122,.12);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(120,216,192,.18), transparent 18%),
+        radial-gradient(circle at 85% 12%, rgba(73,169,214,.16), transparent 18%),
+        radial-gradient(circle at 80% 85%, rgba(255,210,122,.14), transparent 18%),
+        linear-gradient(180deg,var(--bg),var(--bg2));
+      min-height:100vh;
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:20px;
+    }
+    .hero,.panel{
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.8);
+      backdrop-filter:blur(8px);
+      box-shadow:var(--shadow);
+      border-radius:28px;
+    }
+    .hero{
+      padding:26px 22px 18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .bubble,.bubble2{
+      position:absolute;
+      border-radius:50%;
+      pointer-events:none;
+    }
+    .bubble{
+      width:160px;height:160px;right:-30px;top:-30px;
+      background:radial-gradient(circle, rgba(120,216,192,.45), transparent 68%);
+    }
+    .bubble2{
+      width:220px;height:220px;left:-70px;bottom:-90px;
+      background:radial-gradient(circle, rgba(73,169,214,.30), transparent 70%);
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(28px,5vw,42px);
+      letter-spacing:.04em;
+      position:relative;
+      z-index:1;
+    }
+    .sub{
+      margin:0;
+      color:var(--sub);
+      position:relative;
+      z-index:1;
+      font-size:clamp(14px,2.6vw,18px);
+    }
+    .top-actions{
+      margin-top:16px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      position:relative;
+      z-index:1;
+    }
+    button{
+      font:inherit;
+      border:none;
+      cursor:pointer;
+      transition:transform .15s ease, box-shadow .15s ease, background .2s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    .btn{
+      padding:11px 16px;
+      border-radius:999px;
+      box-shadow:0 5px 16px rgba(52,101,132,.12);
+      font-weight:800;
+    }
+    .btn-main{
+      background:linear-gradient(135deg,var(--blue),var(--mint));
+      color:#fff;
+    }
+    .btn-sub{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:18px;
+      margin-top:18px;
+    }
+    .panel{
+      padding:20px;
+    }
+    .title{
+      margin:0 0 14px;
+      font-size:20px;
+    }
+
+    .type-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .type-btn{
+      padding:14px 14px;
+      text-align:left;
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--line);
+      border-radius:18px;
+      font-weight:800;
+      box-shadow:0 5px 14px rgba(52,101,132,.06);
+    }
+    .type-btn small{
+      display:block;
+      margin-top:5px;
+      color:var(--sub);
+      font-size:12px;
+      font-weight:600;
+    }
+    .type-btn.active{
+      color:#fff;
+      border-color:transparent;
+      background:linear-gradient(135deg,var(--blue),var(--mint));
+    }
+    .type-btn.active small{color:rgba(255,255,255,.9)}
+
+    .sample-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:16px;
+    }
+    .sample{
+      padding:10px 14px;
+      background:#f7fcff;
+      border:1px solid var(--line);
+      color:var(--text);
+      border-radius:999px;
+      font-weight:800;
+    }
+    .sample.active{
+      background:linear-gradient(135deg,var(--blue),var(--mint));
+      color:#fff;
+      border-color:transparent;
+    }
+
+    .display-box{
+      background:linear-gradient(180deg,#fff,#f6fbfe);
+      border:1px dashed var(--line);
+      border-radius:20px;
+      padding:18px;
+      min-height:280px;
+    }
+    .word-flow{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin:8px 0 16px;
+    }
+    .word{
+      min-width:150px;
+      padding:16px 18px;
+      text-align:center;
+      background:#fff;
+      border-radius:18px;
+      border:1px solid var(--line);
+      box-shadow:0 8px 20px rgba(59,108,138,.08);
+    }
+    .jp{
+      font-size:clamp(28px,4.5vw,40px);
+      font-weight:900;
+      letter-spacing:.06em;
+    }
+    .kana{
+      margin-top:6px;
+      color:var(--sub);
+      font-size:14px;
+    }
+    .arrow{
+      font-size:30px;
+      font-weight:900;
+      color:var(--blue);
+    }
+
+    .steps{
+      display:grid;
+      gap:10px;
+    }
+    .step{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px 14px;
+    }
+    .num{
+      width:30px;height:30px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--blue),var(--mint));
+      color:#fff;font-weight:900;flex:0 0 30px;
+    }
+    .step .main{font-weight:800}
+    .step .mini{color:var(--sub);font-size:14px;margin-top:3px}
+
+    .quiz-head{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      color:var(--sub);
+      font-size:14px;
+      margin-bottom:12px;
+    }
+    .quiz-box{
+      background:linear-gradient(135deg,#fff,#f8fcff);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:18px;
+      text-align:center;
+    }
+    .quiz-box .hint{
+      font-size:13px;
+      color:var(--sub);
+      letter-spacing:.08em;
+    }
+    .quiz-box .verb{
+      margin-top:8px;
+      font-size:clamp(34px,6vw,56px);
+      font-weight:900;
+      letter-spacing:.08em;
+    }
+    .quiz-box .tag{
+      margin-top:10px;
+      display:inline-block;
+      border-radius:999px;
+      padding:6px 12px;
+      font-size:13px;
+      font-weight:800;
+      background:#eef8ff;
+      border:1px solid var(--line);
+    }
+
+    .answer-area{
+      margin-top:14px;
+      min-height:122px;
+      border:1px dashed var(--line);
+      border-radius:20px;
+      background:#fcfeff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:14px;
+    }
+    .answer-area.ready{
+      color:var(--sub);
+      font-weight:700;
+    }
+    .answer-main{
+      font-size:clamp(32px,5vw,48px);
+      font-weight:900;
+      color:var(--ok);
+    }
+    .answer-sub{
+      margin-top:7px;
+      color:var(--sub);
+    }
+
+    .quiz-actions,.nav{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .chips{
+      margin-top:14px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .chip{
+      padding:7px 11px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--sub);
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .flash{
+      animation:flash .45s ease;
+    }
+    @keyframes flash{
+      0%{box-shadow:0 0 0 rgba(0,0,0,0)}
+      30%{box-shadow:0 0 0 8px rgba(120,216,192,.16)}
+      100%{box-shadow:0 0 0 rgba(0,0,0,0)}
+    }
+
+    @media (max-width: 900px){
+      .layout{grid-template-columns:1fr}
+    }
+    @media (max-width: 560px){
+      .wrap{padding:14px}
+      .panel,.hero{padding:16px}
+      .type-grid{grid-template-columns:1fr}
+      .word{min-width:120px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="bubble"></div>
+      <div class="bubble2"></div>
+      <h1>日本語未然形II</h1>
+      <p class="sub">クリックしながら、動詞の変形をその場で確認できる授業用インタラクティブページ</p>
+      <div class="top-actions">
+        <button class="btn btn-main" id="randomAllBtn">ランダム提示</button>
+        <button class="btn btn-sub" id="resetBtn">最初にもどる</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2 class="title">変形を見て覚える</h2>
+        <div class="type-grid" id="typeGrid"></div>
+        <div class="sample-list" id="sampleList"></div>
+
+        <div class="display-box" id="displayBox">
+          <div class="word-flow">
+            <div class="word">
+              <div class="jp" id="fromVerb">する</div>
+              <div class="kana" id="fromRead">する</div>
+            </div>
+            <div class="arrow">→</div>
+            <div class="word">
+              <div class="jp" id="toVerb">しよう</div>
+              <div class="kana" id="toRead">しよう</div>
+            </div>
+          </div>
+
+          <div class="steps" id="steps"></div>
+
+          <div class="quiz-actions">
+            <button class="btn btn-main" id="showNextStepBtn">1ステップずつ表示</button>
+            <button class="btn btn-sub" id="showAllStepsBtn">まとめて表示</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="title">次はどう変わる？</h2>
+        <div class="quiz-head">
+          <div>提示された動詞を見て、変形を予想してから答えを見る</div>
+          <div id="progress">1 / 12</div>
+        </div>
+
+        <div class="quiz-box">
+          <div class="hint">VERB</div>
+          <div class="verb" id="quizVerb">来る</div>
+          <div class="tag" id="quizType">カ変動詞</div>
+        </div>
+
+        <div class="answer-area ready" id="answerArea">
+          先に声に出して予想してから、「答えを見る」を押してください。
+        </div>
+
+        <div class="nav">
+          <button class="btn btn-main" id="revealBtn">答えを見る</button>
+          <button class="btn btn-sub" id="nextBtn">次の動詞</button>
+          <button class="btn btn-sub" id="shuffleBtn">シャッフル</button>
+        </div>
+
+        <div class="chips" id="chips"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const categories = [
+      {
+        key: "sahen",
+        label: "サ変動詞",
+        note: "する → しよう",
+        samples: [
+          {
+            base: "する", reading: "する",
+            result: "しよう", resultReading: "しよう",
+            steps: [
+              {main:"「する」を特別な形で変える", mini:"サ変動詞は例外として覚える"},
+              {main:"「する」→「しよう」", mini:"未然形IIではこの形になる"}
+            ]
+          }
+        ]
+      },
+      {
+        key: "kahen",
+        label: "カ変動詞",
+        note: "来る → 来よう",
+        samples: [
+          {
+            base: "来る", reading: "くる",
+            result: "来よう", resultReading: "こよう",
+            steps: [
+              {main:"「来る」は特別な変化をする", mini:"カ変動詞は例外として覚える"},
+              {main:"「来る」→「来よう」", mini:"「来る」の来は「く」・「来よう」の来は「こ」と読む"}
+            ]
+          }
+        ]
+      },
+      {
+        key: "ichidan",
+        label: "一段動詞",
+        note: "る を消して + よう",
+        samples: [
+          {
+            base: "食べる", reading: "たべる",
+            result: "食べよう", resultReading: "たべよう",
+            steps: [
+              {main:"語尾の「る」を消す", mini:"一段動詞はまず「る」を取る"},
+              {main:"残った形に「よう」をつける", mini:"食べ + よう → 食べよう"}
+            ]
+          },
+          {
+            base: "見る", reading: "みる",
+            result: "見よう", resultReading: "みよう",
+            steps: [
+              {main:"語尾の「る」を消す", mini:"見 +"},
+              {main:"「よう」をつける", mini:"見よう"}
+            ]
+          },
+          {
+            base: "起きる", reading: "おきる",
+            result: "起きよう", resultReading: "おきよう",
+            steps: [
+              {main:"語尾の「る」を消す", mini:"起き +"},
+              {main:"「よう」をつける", mini:"起きよう"}
+            ]
+          }
+        ]
+      },
+      {
+        key: "godan",
+        label: "五段動詞",
+        note: "語尾 → 同じ行のオ段 + う",
+        samples: [
+          {
+            base: "会う", reading: "あう",
+            result: "会おう", resultReading: "あおう",
+            steps: [
+              {main:"語尾「う」を消す", mini:"五段動詞は最後のかなに注目する"},
+              {main:"同じ行のオ段「お」に変える", mini:"う → お"},
+              {main:"最後に「う」をつける", mini:"会おう"}
+            ]
+          },
+          {
+            base: "書く", reading: "かく",
+            result: "書こう", resultReading: "かこう",
+            steps: [
+              {main:"語尾「く」を消す", mini:"書 +"},
+              {main:"同じ行のオ段「こ」に変える", mini:"く → こ"},
+              {main:"最後に「う」をつける", mini:"書こう"}
+            ]
+          },
+          {
+            base: "話す", reading: "はなす",
+            result: "話そう", resultReading: "はなそう",
+            steps: [
+              {main:"語尾「す」を消す", mini:"話 +"},
+              {main:"同じ行のオ段「そ」に変える", mini:"す → そ"},
+              {main:"最後に「う」をつける", mini:"話そう"}
+            ]
+          },
+          {
+            base: "読む", reading: "よむ",
+            result: "読もう", resultReading: "よもう",
+            steps: [
+              {main:"語尾「む」を消す", mini:"読 +"},
+              {main:"同じ行のオ段「も」に変える", mini:"む → も"},
+              {main:"最後に「う」をつける", mini:"読もう"}
+            ]
+          },
+          {
+            base: "立つ", reading: "たつ",
+            result: "立とう", resultReading: "たとう",
+            steps: [
+              {main:"語尾「つ」を消す", mini:"立 +"},
+              {main:"同じ行のオ段「と」に変える", mini:"つ → と"},
+              {main:"最後に「う」をつける", mini:"立とう"}
+            ]
+          },
+          {
+            base: "帰る", reading: "かえる",
+            result: "帰ろう", resultReading: "かえろう",
+            steps: [
+              {main:"語尾「る」を消す", mini:"五段動詞の「る」は一段動詞と区別する"},
+              {main:"同じ行のオ段「ろ」に変える", mini:"る → ろ"},
+              {main:"最後に「う」をつける", mini:"帰ろう"}
+            ]
+          }
+        ]
+      }
+    ];
+
+    const allSamples = categories.flatMap(c => c.samples.map(s => ({...s, category: c.label})));
+
+    let currentCategory = 0;
+    let currentSample = 0;
+    let shownSteps = 0;
+    let quizIndex = 0;
+    let quizList = [...allSamples];
+
+    const typeGrid = document.getElementById("typeGrid");
+    const sampleList = document.getElementById("sampleList");
+    const fromVerb = document.getElementById("fromVerb");
+    const fromRead = document.getElementById("fromRead");
+    const toVerb = document.getElementById("toVerb");
+    const toRead = document.getElementById("toRead");
+    const stepsBox = document.getElementById("steps");
+    const displayBox = document.getElementById("displayBox");
+
+    const quizVerb = document.getElementById("quizVerb");
+    const quizType = document.getElementById("quizType");
+    const answerArea = document.getElementById("answerArea");
+    const progress = document.getElementById("progress");
+    const chips = document.getElementById("chips");
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function renderTypes(){
+      typeGrid.innerHTML = "";
+      categories.forEach((c, idx)=>{
+        const btn = document.createElement("button");
+        btn.className = "type-btn" + (idx === currentCategory ? " active" : "");
+        btn.innerHTML = `${c.label}<small>${c.note}</small>`;
+        btn.onclick = ()=>{
+          currentCategory = idx;
+          currentSample = 0;
+          shownSteps = 0;
+          renderTypes();
+          renderSamples();
+          renderDisplay();
+        };
+        typeGrid.appendChild(btn);
+      });
+    }
+
+    function renderSamples(){
+      sampleList.innerHTML = "";
+      categories[currentCategory].samples.forEach((s, idx)=>{
+        const btn = document.createElement("button");
+        btn.className = "sample" + (idx === currentSample ? " active" : "");
+        btn.textContent = s.base;
+        btn.onclick = ()=>{
+          currentSample = idx;
+          shownSteps = 0;
+          renderSamples();
+          renderDisplay();
+        };
+        sampleList.appendChild(btn);
+      });
+    }
+
+    function renderDisplay(showAll = false){
+      const item = categories[currentCategory].samples[currentSample];
+      fromVerb.textContent = item.base;
+      fromRead.textContent = item.reading;
+      toVerb.textContent = item.result;
+      toRead.textContent = item.resultReading;
+      stepsBox.innerHTML = "";
+
+      const count = showAll ? item.steps.length : shownSteps;
+      item.steps.slice(0, count).forEach((st, i)=>{
+        const div = document.createElement("div");
+        div.className = "step";
+        div.innerHTML = `
+          <div class="num">${i+1}</div>
+          <div>
+            <div class="main">${st.main}</div>
+            <div class="mini">${st.mini}</div>
+          </div>
+        `;
+        stepsBox.appendChild(div);
+      });
+
+      if(count > 0){
+        displayBox.classList.remove("flash");
+        void displayBox.offsetWidth;
+        displayBox.classList.add("flash");
+      }
+    }
+
+    function nextStep(){
+      const item = categories[currentCategory].samples[currentSample];
+      if(shownSteps < item.steps.length){
+        shownSteps += 1;
+        renderDisplay(false);
+      }
+    }
+
+    function renderQuiz(){
+      const item = quizList[quizIndex];
+      quizVerb.textContent = item.base;
+      quizType.textContent = item.category;
+      answerArea.className = "answer-area ready";
+      answerArea.textContent = "先に声に出して予想してから、「答えを見る」を押してください。";
+      progress.textContent = `${quizIndex + 1} / ${quizList.length}`;
+      chips.innerHTML = "";
+
+      item.steps.forEach((s, i)=>{
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = `ヒント${i+1}`;
+        chip.title = s.main;
+        chip.onclick = ()=>{
+          chip.textContent = s.main;
+        };
+        chips.appendChild(chip);
+      });
+    }
+
+    function revealAnswer(){
+      const item = quizList[quizIndex];
+      answerArea.className = "answer-area";
+      answerArea.innerHTML = `
+        <div>
+          <div class="answer-main">${item.result}</div>
+          <div class="answer-sub">${item.reading} → ${item.resultReading}</div>
+        </div>
+      `;
+    }
+
+    function nextQuiz(){
+      quizIndex = (quizIndex + 1) % quizList.length;
+      renderQuiz();
+    }
+
+    function resetAll(){
+      currentCategory = 0;
+      currentSample = 0;
+      shownSteps = 0;
+      quizList = [...allSamples];
+      quizIndex = 0;
+      renderTypes();
+      renderSamples();
+      renderDisplay();
+      renderQuiz();
+    }
+
+    document.getElementById("showNextStepBtn").onclick = nextStep;
+    document.getElementById("showAllStepsBtn").onclick = ()=>{
+      const item = categories[currentCategory].samples[currentSample];
+      shownSteps = item.steps.length;
+      renderDisplay(true);
+    };
+    document.getElementById("revealBtn").onclick = revealAnswer;
+    document.getElementById("nextBtn").onclick = nextQuiz;
+    document.getElementById("shuffleBtn").onclick = ()=>{
+      quizList = shuffle(allSamples);
+      quizIndex = 0;
+      renderQuiz();
+    };
+    document.getElementById("randomAllBtn").onclick = ()=>{
+      currentCategory = Math.floor(Math.random()*categories.length);
+      currentSample = Math.floor(Math.random()*categories[currentCategory].samples.length);
+      shownSteps = 0;
+      renderTypes();
+      renderSamples();
+      renderDisplay();
+      quizList = shuffle(allSamples);
+      quizIndex = 0;
+      renderQuiz();
+    };
+    document.getElementById("resetBtn").onclick = resetAll;
+
+    renderTypes();
+    renderSamples();
+    renderDisplay();
+    renderQuiz();
+  </script>
+</body>
+</html>
